@@ -1,4 +1,8 @@
-# ClipVault — Permanent Windows Clipboard Vault
+<p align="center">
+  <img src="assets/clipvault-logo.png" alt="ClipVault Logo" width="128" />
+</p>
+
+<h1 align="center">ClipVault — Permanent Windows Clipboard Vault</h1>
 
 **ClipVault** is a Windows-only, **Apple Liquid Glass**-styled permanent clipboard vault that saves **everything you copy** — text, Unicode/emojis, code, JSON, links, colors, screenshots/images, and copied files/folders — so nothing is ever lost when you copy something else.
 
@@ -29,7 +33,7 @@ Items stored in ClipVault **never expire and never auto-delete**. An item is del
 ## Run From Source (Windows)
 
 ```powershell
-git clone https://github.com/YOUR_USERNAME/clipvault.git
+git clone https://github.com/Ganesh-970/clipvault.git
 cd clipvault
 pip install -r requirements.txt
 python app.py
@@ -42,7 +46,7 @@ To run silently on Windows startup, press `Win + R`, type `shell:startup`, and a
 
 ```powershell
 pip install pyinstaller pillow
-pyinstaller --noconfirm --clean --onefile --noconsole --name ClipVault --add-data "frontend;frontend" app.py
+pyinstaller --noconfirm --clean --onefile --noconsole --name ClipVault --icon "assets/clipvault.ico" --add-data "frontend;frontend" --add-data "assets;assets" app.py
 ```
 
 The standalone executable will be generated at `dist\ClipVault.exe`.  

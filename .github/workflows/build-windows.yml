@@ -32,7 +32,7 @@ jobs:
 
       - name: Build ClipVault.exe (single-file Windows app)
         run: |
-          pyinstaller --noconfirm --clean --onefile --noconsole --name ClipVault --add-data "frontend;frontend" app.py
+          pyinstaller --noconfirm --clean --onefile --noconsole --name ClipVault --icon "assets/clipvault.ico" --add-data "frontend;frontend" --add-data "assets;assets" app.py
 
       - name: Upload ClipVault.exe artifact
         uses: actions/upload-artifact@v4

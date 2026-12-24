@@ -1,3 +1,8 @@
-# Optional (recommended for lossless PNG conversion & image dimensions)
-# ClipVault runs even without extra packages using Python's standard library.
+# Recommended for lossless PNG conversion, cached thumbnails & dimensions
 Pillow>=10.0.0
+
+# Recommended for optional AES-256-GCM local vault encryption & future Android sync crypto
+cryptography>=42.0.0
+
+# Note: OCR (Tesseract) and AI (local Ollama) are completely optional external tools.
+# ClipVault detects them at runtime and works cleanly without them.

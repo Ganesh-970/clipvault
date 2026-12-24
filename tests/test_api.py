@@ -97,6 +97,55 @@ class TestClipVaultAPI(unittest.TestCase):
         self.assertTrue(res["ok"])
         self.assertTrue(res["read_match"])
 
+    def test_v2_endpoints_collections_bulk_backup_sync_and_security(self) -> None:
+        # Collections
+        st, col_res = self._req("POST", "/api/collections", {"name": "Specs", "color": "#0284c7"})
+        self.assertEqual(st, 201)
+        cid = col_res["collection"]["id"]
+
+        # Create JSON item & format
+        st, j_res = self._req("POST", "/api/items", {"content": '{"hello":"world","n":1}', "collection_id": cid})
+        self.assertEqual(st, 201)
+        jid = j_res["item"]["id"]
+        st, fmt = self._req("POST", f"/api/items/{jid}/format-json", {"mode": "pretty"})
+        self.assertEqual(st, 200)
+        self.assertTrue(fmt["ok"])
+
+        # Bulk favorite
+        st, bulk = self._req("POST", "/api/items/bulk", {"ids": [jid], "action": "favorite", "value": True})
+        self.assertEqual(st, 200)
+        self.assertEqual(bulk["count"], 1)
+
+        # Advanced search filters
+        st, srch = self._req("GET", f"/api/items?favorite=true&collection_id={cid}&date_range=today")
+        self.assertEqual(st, 200)
+        self.assertEqual(srch["total_matching"], 1)
+
+        # OCR, AI, Sync, Hotkeys, Integrity & Backup endpoints
+        self.assertEqual(self._req("GET", "/api/ocr/status")[0], 200)
+        self.assertEqual(self._req("GET", "/api/ai/status")[0], 200)
+        self.assertEqual(self._req("GET", "/api/hotkeys")[0], 200)
+        st, sync_st = self._req("GET", "/api/sync/status")
+        self.assertEqual(st, 200)
+        self.assertFalse(sync_st["implemented_transport"])
+
+        st, integ = self._req("GET", "/api/integrity")
+        self.assertEqual(st, 200)
+        self.assertTrue(integ["ok"])
+
+        st, bk = self._req("POST", "/api/backups", {"include_media": False})
+        self.assertEqual(st, 201)
+        self.assertTrue(bk["ok"])
+
+        # Clear-all requires explicit confirmation token
+        with self.assertRaises(urllib.error.HTTPError) as ctx:
+            self._req("POST", "/api/clear-all", {"confirm": "NOPE"})
+        self.assertEqual(ctx.exception.code, 400)
+
+        st, cleared = self._req("POST", "/api/clear-all", {"confirm": "DELETE_ALL"})
+        self.assertEqual(st, 200)
+        self.assertEqual(cleared["stats"]["total"], 0)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -79,6 +79,7 @@ class ClipboardSnapshot:
     files: list[str] = field(default_factory=list)
     formats: list[str] = field(default_factory=list)
     source_app: str = "Windows"
+    source_exe: str = ""
     source_title: str = ""
     sequence_number: int = 0
     error: Optional[str] = None
@@ -230,13 +231,13 @@ def _list_clipboard_formats() -> list[str]:
     return names
 
 
-def _get_source_app_info() -> tuple[str, str]:
-    """Identify the app & window title where the user copied from."""
+def _get_source_app_info() -> tuple[str, str, str]:
+    """Identify the app, executable name & window title where the user copied from."""
     if not IS_WINDOWS:
-        return "Windows", ""
+        return "Windows", "", ""
     hwnd = user32.GetForegroundWindow() or user32.GetClipboardOwner()
     if not hwnd:
-        return "Windows", ""
+        return "Windows", "", ""
 
     # Read window title
     title = ""
@@ -261,7 +262,7 @@ def _get_source_app_info() -> tuple[str, str]:
             finally:
                 kernel32.CloseHandle(proc)
 
-    return friendly_app_name(exe_name, title), title
+    return friendly_app_name(exe_name, title), exe_name, title
 
 
 def _read_unicode_text() -> Optional[str]:
@@ -402,13 +403,14 @@ def read_clipboard(respect_exclusions: bool = True) -> ClipboardSnapshot:
         return ClipboardSnapshot(kind="empty", error="ClipVault clipboard capture requires Windows.")
 
     seq = get_sequence_number()
-    source_app, source_title = _get_source_app_info()
+    source_app, source_exe, source_title = _get_source_app_info()
 
     if not _open_clipboard_with_retry():
         err = ctypes.get_last_error()
         return ClipboardSnapshot(
             kind="empty",
             source_app=source_app,
+            source_exe=source_exe,
             source_title=source_title,
             sequence_number=seq,
             error=f"Clipboard is temporarily locked by another app (WinError {err}).",
@@ -420,6 +422,7 @@ def read_clipboard(respect_exclusions: bool = True) -> ClipboardSnapshot:
             return ClipboardSnapshot(
                 kind="empty",
                 source_app=source_app,
+                source_exe=source_exe,
                 source_title=source_title,
                 sequence_number=seq,
             )
@@ -430,6 +433,7 @@ def read_clipboard(respect_exclusions: bool = True) -> ClipboardSnapshot:
                 kind="excluded",
                 formats=formats,
                 source_app=source_app,
+                source_exe=source_exe,
                 source_title=source_title,
                 sequence_number=seq,
             )
@@ -442,6 +446,7 @@ def read_clipboard(respect_exclusions: bool = True) -> ClipboardSnapshot:
                 files=files,
                 formats=formats,
                 source_app=source_app or "File Explorer",
+                source_exe=source_exe,
                 source_title=source_title,
                 sequence_number=seq,
             )
@@ -473,6 +478,7 @@ def read_clipboard(respect_exclusions: bool = True) -> ClipboardSnapshot:
                     image_height=h,
                     formats=formats,
                     source_app=source_app,
+                    source_exe=source_exe,
                     source_title=source_title,
                     sequence_number=seq,
                 )
@@ -486,6 +492,7 @@ def read_clipboard(respect_exclusions: bool = True) -> ClipboardSnapshot:
                 html_content=html_frag,
                 formats=formats,
                 source_app=source_app,
+                source_exe=source_exe,
                 source_title=source_title,
                 sequence_number=seq,
             )
@@ -494,6 +501,7 @@ def read_clipboard(respect_exclusions: bool = True) -> ClipboardSnapshot:
             kind="empty",
             formats=formats,
             source_app=source_app,
+            source_exe=source_exe,
             source_title=source_title,
             sequence_number=seq,
         )

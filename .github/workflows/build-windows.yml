@@ -26,13 +26,13 @@ jobs:
           python -m pip install --upgrade pip
           pip install -r requirements.txt pyinstaller
 
-      - name: Run unit tests
+      - name: Run full non-GUI test suite
         run: |
-          python -m unittest tests.test_classifier tests.test_db tests.test_api.TestClipVaultAPI.test_static_frontend_assets tests.test_api.TestClipVaultAPI.test_full_crud_flow -v
+          python -m unittest tests.test_classifier tests.test_db tests.test_migrations tests.test_backup tests.test_privacy_crypto tests.test_search_and_intelligence tests.test_ocr_ai_sync_hotkeys tests.test_api.TestClipVaultAPI.test_static_frontend_assets tests.test_api.TestClipVaultAPI.test_full_crud_flow tests.test_api.TestClipVaultAPI.test_v2_endpoints_collections_bulk_backup_sync_and_security -v
 
       - name: Build ClipVault.exe (single-file Windows app)
         run: |
-          pyinstaller --noconfirm --clean --onefile --noconsole --name ClipVault --icon "assets/clipvault.ico" --add-data "frontend;frontend" --add-data "assets;assets" app.py
+          pyinstaller --noconfirm --clean --onefile --noconsole --name ClipVault --icon "assets/clipvault.ico" --add-data "frontend;frontend" --add-data "assets;assets" --add-data "docs;docs" app.py
 
       - name: Upload ClipVault.exe artifact
         uses: actions/upload-artifact@v4

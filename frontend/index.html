@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ClipVault — Permanent Windows Clipboard Vault</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Outfit:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/styles.css?v=4" />
+</head>
+<body>
+  <!-- Live Flowing Liquid Wallpaper -->
+  <div class="liquid-bg" aria-hidden="true">
+    <div class="silk-base"></div>
+    <div class="silk-blob silk-1"></div>
+    <div class="silk-blob silk-2"></div>
+    <div class="silk-blob silk-3"></div>
+    <div class="silk-blob silk-4"></div>
+    <div class="silk-sheen"></div>
+  </div>
+
+  <div class="app-shell">
+    <!-- Left Glass Sidebar -->
+    <aside class="sidebar glass-panel">
+      <div class="brand">
+        <div class="brand-logo" aria-hidden="true">
+          <svg viewBox="0 0 36 36" fill="none">
+            <defs>
+              <linearGradient id="cvGrad" x1="0" y1="0" x2="36" y2="36" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#60a5fa" />
+                <stop offset="52%" stop-color="#22d3ee" />
+                <stop offset="100%" stop-color="#34d399" />
+              </linearGradient>
+            </defs>
+            <rect x="2" y="2" width="32" height="32" rx="11" fill="url(#cvGrad)" fill-opacity="0.28" stroke="rgba(255,255,255,0.72)" stroke-width="1.35"/>
+            <rect x="10" y="12" width="12" height="14" rx="3.2" stroke="#ffffff" stroke-width="1.7"/>
+            <path d="M14 12V10C14 8.89543 14.8954 8 16 8H23C24.1046 8 25 8.89543 25 10V21C25 22.1046 24.1046 23 23 23H22" stroke="#e0f2fe" stroke-width="1.7" stroke-linecap="round"/>
+            <path d="M13 17H19M13 21H17" stroke="#6ee7b7" stroke-width="1.6" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <span class="brand-name">ClipVault</span>
+          <span class="brand-sub">LIQUID CLIPBOARD VAULT</span>
+        </div>
+      </div>
+
+      <nav class="nav-list" id="categoryNav" aria-label="Categories">
+        <div class="nav-section-label">Library</div>
+        <button class="nav-item active" data-category="all">
+          <span class="nav-icon">◈</span>
+          <span class="nav-label">All Clips</span>
+          <span class="nav-count" data-count="all">0</span>
+        </button>
+        <button class="nav-item" data-category="pinned">
+          <span class="nav-icon">★</span>
+          <span class="nav-label">Pinned</span>
+          <span class="nav-count" data-count="pinned">0</span>
+        </button>
+
+        <div class="nav-section-label">Content Types</div>
+        <button class="nav-item" data-category="text">
+          <span class="nav-icon">¶</span>
+          <span class="nav-label">Text</span>
+          <span class="nav-count" data-count="text">0</span>
+        </button>
+        <button class="nav-item" data-category="code">
+          <span class="nav-icon">&lt;/&gt;</span>
+          <span class="nav-label">Code &amp; JSON</span>
+          <span class="nav-count" data-count="code">0</span>
+        </button>
+        <button class="nav-item" data-category="url">
+          <span class="nav-icon">↗</span>
+          <span class="nav-label">Links</span>
+          <span class="nav-count" data-count="url">0</span>
+        </button>
+        <button class="nav-item" data-category="email">
+          <span class="nav-icon">@</span>
+          <span class="nav-label">Emails</span>
+          <span class="nav-count" data-count="email">0</span>
+        </button>
+        <button class="nav-item" data-category="color">
+          <span class="nav-icon">◉</span>
+          <span class="nav-label">Colors</span>
+          <span class="nav-count" data-count="color">0</span>
+        </button>
+        <button class="nav-item" data-category="image">
+          <span class="nav-icon">◩</span>
+          <span class="nav-label">Images</span>
+          <span class="nav-count" data-count="image">0</span>
+        </button>
+        <button class="nav-item" data-category="files">
+          <span class="nav-icon">▤</span>
+          <span class="nav-label">Files</span>
+          <span class="nav-count" data-count="files">0</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-tags" id="tagsSection" hidden>
+        <div class="nav-section-label">Tags</div>
+        <div class="tag-cloud" id="tagCloud"></div>
+      </div>
+
+      <div class="sidebar-footer">
+        <button class="live-card" id="openDiagnosticsBtn" title="View Windows clipboard diagnostics & run self-test">
+          <div class="live-card-top">
+            <span class="status-dot" id="liveDot"></span>
+            <span class="live-card-title" id="liveLabel">LIVE CAPTURE</span>
+            <span class="live-win-badge">WIN</span>
+          </div>
+          <div class="live-card-meta">
+            <span id="liveSub">Monitoring Windows clipboard</span>
+            <span class="live-arrow">›</span>
+          </div>
+        </button>
+
+        <div class="sidebar-actions">
+          <button class="ghost-btn" id="openSettingsBtn" title="Vault settings">
+            <span>⚙</span> Settings
+          </button>
+          <button class="ghost-btn" id="openFolderBtn" title="Open permanent storage folder">
+            <span>⌂</span> Vault
+          </button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <main class="main-area">
+      <!-- Top Command Bar -->
+      <header class="topbar glass-panel">
+        <div class="search-wrap">
+          <svg class="search-icon" viewBox="0 0 20 20" fill="none">
+            <circle cx="9" cy="9" r="6" stroke="currentColor" stroke-width="1.8"/>
+            <path d="M14 14L17.5 17.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+          </svg>
+          <input
+            type="text"
+            id="searchInput"
+            placeholder="Search permanent clips, code, URLs, files, apps, tags..."
+            autocomplete="off"
+          />
+          <kbd class="kbd-hint" id="searchHint">Ctrl K</kbd>
+          <button class="search-clear" id="searchClearBtn" hidden title="Clear search">✕</button>
+        </div>
+
+        <div class="topbar-controls">
+          <select id="sortSelect" class="glass-select" aria-label="Sort clips">
+            <option value="newest">Newest First</option>
+            <option value="pinned_first">Pinned First</option>
+            <option value="most_copied">Most Copied</option>
+            <option value="oldest">Oldest First</option>
+            <option value="largest">Largest First</option>
+          </select>
+
+          <div class="view-toggle" role="group" aria-label="Layout view">
+            <button class="view-btn active" id="viewGridBtn" title="Grid view">⊞</button>
+            <button class="view-btn" id="viewListBtn" title="List view">≡</button>
+          </div>
+
+          <button class="btn btn-secondary" id="addNoteBtn" title="Save a permanent note or snippet">
+            + Save Note
+          </button>
+
+          <button class="btn btn-primary" id="captureNowBtn" title="Immediately capture what is currently on your Windows clipboard">
+            <span class="spark">✦</span> Capture Now
+          </button>
+
+          <button class="btn btn-toggle" id="toggleCaptureBtn" title="Pause or resume automatic background capture">
+            Pause
+          </button>
+        </div>
+      </header>
+
+      <!-- Telemetry / Hero Metrics Strip -->
+      <section class="metrics-strip">
+        <div class="metric-card">
+          <span class="metric-label">Total Saved</span>
+          <span class="metric-value" id="statTotal">0</span>
+        </div>
+        <div class="metric-card">
+          <span class="metric-label">Captured Today</span>
+          <span class="metric-value accent-cyan" id="statToday">0</span>
+        </div>
+        <div class="metric-card">
+          <span class="metric-label">Images</span>
+          <span class="metric-value accent-violet" id="statImages">0</span>
+        </div>
+        <div class="metric-card">
+          <span class="metric-label">Files</span>
+          <span class="metric-value accent-teal" id="statFiles">0</span>
+        </div>
+        <div class="metric-card">
+          <span class="metric-label">Vault Storage</span>
+          <span class="metric-value accent-indigo" id="statDisk">0 B</span>
+        </div>
+        <div class="guarantee-pill">
+          <span class="shield-dot"></span>
+          <span>Permanent · Deletes Only When You Delete</span>
+        </div>
+      </section>
+
+      <!-- Active Filter Banner -->
+      <div class="filter-banner" id="filterBanner" hidden>
+        <span id="filterBannerText"></span>
+        <button class="link-btn" id="resetFiltersBtn">Reset filters</button>
+      </div>
+
+      <!-- Cards Feed -->
+      <section class="clips-container" id="clipsContainer" aria-live="polite"></section>
+
+      <!-- Empty State -->
+      <section class="empty-state glass-panel" id="emptyState" hidden>
+        <div class="empty-glow"></div>
+        <div class="empty-icon">◈</div>
+        <h2 id="emptyTitle">Your Permanent Vault is Ready</h2>
+        <p id="emptyDesc">
+          Press <strong>Ctrl + C</strong> anywhere in Windows — text, code, links, screenshots, or files.
+          Every item appears here instantly and stays forever until you delete it.
+        </p>
+        <div class="empty-actions">
+          <button class="btn btn-primary" id="emptyCaptureBtn">✦ Capture Current Clipboard</button>
+          <button class="btn btn-secondary" id="emptySelfTestBtn">Run Self-Test</button>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Inspector / Detail Modal -->
+  <div class="modal-backdrop" id="detailModal" hidden>
+    <div class="modal glass-panel modal-lg" role="dialog" aria-modal="true" aria-labelledby="detailHeading">
+      <div class="modal-header">
+        <div class="modal-title-group">
+          <span class="type-badge" id="detailBadge">TEXT</span>
+          <h3 id="detailHeading">Clip Details</h3>
+        </div>
+        <button class="icon-btn" data-close="detailModal" aria-label="Close">✕</button>
+      </div>
+
+      <div class="modal-body detail-grid">
+        <div class="detail-main">
+          <div id="detailPreviewWrap" class="detail-preview-wrap"></div>
+          <div class="detail-meta-bar" id="detailMetaBar"></div>
+        </div>
+
+        <aside class="detail-side">
+          <label class="field-label" for="detailTitleInput">Title</label>
+          <input type="text" id="detailTitleInput" class="glass-input" placeholder="Custom title..." />
+
+          <label class="field-label" for="detailNoteInput">Personal Note</label>
+          <textarea id="detailNoteInput" class="glass-textarea" rows="4" placeholder="Add context or reminder..."></textarea>
+
+          <label class="field-label" for="detailTagInput">Tags</label>
+          <div class="tags-editor">
+            <div class="tag-cloud" id="detailTagsList"></div>
+            <div class="tag-add-row">
+              <input type="text" id="detailTagInput" class="glass-input" placeholder="Add tag & press Enter" />
+              <button class="btn btn-secondary btn-sm" id="addTagBtn" type="button">Add</button>
+            </div>
+          </div>
+
+          <div class="detail-facts" id="detailFacts"></div>
+        </aside>
+      </div>
+
+      <div class="modal-footer">
+        <div class="footer-left">
+          <button class="btn btn-danger-ghost" id="detailDeleteBtn">Delete Permanently</button>
+          <button class="btn btn-secondary" id="detailRevealBtn" hidden>Show in Explorer</button>
+        </div>
+        <div class="footer-right">
+          <button class="btn btn-secondary" id="detailPinBtn">☆ Pin</button>
+          <button class="btn btn-secondary" id="detailSaveMetaBtn">Save Details</button>
+          <button class="btn btn-primary" id="detailCopyBtn">Copy to Clipboard</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add Manual Note Modal -->
+  <div class="modal-backdrop" id="noteModal" hidden>
+    <div class="modal glass-panel modal-md" role="dialog" aria-modal="true">
+      <div class="modal-header">
+        <h3>Save Permanent Note</h3>
+        <button class="icon-btn" data-close="noteModal">✕</button>
+      </div>
+      <div class="modal-body">
+        <label class="field-label" for="noteTitleInput">Title (optional)</label>
+        <input type="text" id="noteTitleInput" class="glass-input" placeholder="e.g., API command, Wi-Fi password, prompt..." />
+
+        <label class="field-label" for="noteContentInput">Content</label>
+        <textarea id="noteContentInput" class="glass-textarea mono" rows="8" placeholder="Paste or type anything to store permanently..."></textarea>
+
+        <label class="field-label" for="noteTagsInput">Tags (comma separated)</label>
+        <input type="text" id="noteTagsInput" class="glass-input" placeholder="work, prompts, code" />
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" data-close="noteModal">Cancel</button>
+        <button class="btn btn-primary" id="saveNewNoteBtn">Save Permanently</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Diagnostics Modal -->
+  <div class="modal-backdrop" id="diagnosticsModal" hidden>
+    <div class="modal glass-panel modal-md" role="dialog" aria-modal="true">
+      <div class="modal-header">
+        <div class="modal-title-group">
+          <span class="type-badge badge-code">WINDOWS ENGINE</span>
+          <h3>Clipboard Diagnostics</h3>
+        </div>
+        <button class="icon-btn" data-close="diagnosticsModal">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="diag-grid" id="diagGrid"></div>
+        <div class="diag-test-result" id="selfTestResult" hidden></div>
+        <div class="diag-actions">
+          <button class="btn btn-primary" id="runSelfTestBtn">✦ Run Clipboard Self-Test</button>
+          <button class="btn btn-secondary" id="diagCaptureBtn">Capture Now</button>
+          <button class="btn btn-secondary" id="exportJsonBtn">Export Backup JSON</button>
+          <button class="btn btn-secondary" id="diagOpenFolderBtn">Open Vault Folder</button>
+        </div>
+        <div class="danger-zone">
+          <div>
+            <strong>Clear Non-Pinned Clips</strong>
+            <p>Removes unpinned items only. Pinned items remain permanently safe.</p>
+          </div>
+          <button class="btn btn-danger-ghost" id="clearUnpinnedBtn">Clear Unpinned</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Settings Modal -->
+  <div class="modal-backdrop" id="settingsModal" hidden>
+    <div class="modal glass-panel modal-md" role="dialog" aria-modal="true">
+      <div class="modal-header">
+        <h3>Vault Settings</h3>
+        <button class="icon-btn" data-close="settingsModal">✕</button>
+      </div>
+      <div class="modal-body settings-list">
+        <label class="toggle-row">
+          <div>
+            <strong>Auto-Capture Enabled</strong>
+            <span>Continuously monitor Windows clipboard for every copy</span>
+          </div>
+          <input type="checkbox" id="setCaptureEnabled" />
+        </label>
+        <label class="toggle-row">
+          <div>
+            <strong>Capture Text, Code &amp; Links</strong>
+            <span>Unicode, emojis, multi-line snippets, HTML previews</span>
+          </div>
+          <input type="checkbox" id="setCaptureText" />
+        </label>
+        <label class="toggle-row">
+          <div>
+            <strong>Capture Images &amp; Screenshots</strong>
+            <span>Lossless PNG &amp; DIB bitmap capture saved to disk</span>
+          </div>
+          <input type="checkbox" id="setCaptureImages" />
+        </label>
+        <label class="toggle-row">
+          <div>
+            <strong>Capture Files &amp; Folders</strong>
+            <span>Supports Ctrl+C in File Explorer (CF_HDROP)</span>
+          </div>
+          <input type="checkbox" id="setCaptureFiles" />
+        </label>
+        <label class="toggle-row">
+          <div>
+            <strong>Backup Copied Files Permanently</strong>
+            <span>Creates a safe copy in vault so deleted files can still be re-copied</span>
+          </div>
+          <input type="checkbox" id="setBackupFiles" />
+        </label>
+        <label class="toggle-row">
+          <div>
+            <strong>Max File Backup Size (MB)</strong>
+            <span>Files larger than this still save their path &amp; metadata</span>
+          </div>
+          <input type="number" id="setMaxFileMb" class="glass-input num-input" min="1" max="500" />
+        </label>
+        <label class="toggle-row">
+          <div>
+            <strong>Merge Exact Duplicates</strong>
+            <span>Updates copy counter instead of creating identical duplicate cards</span>
+          </div>
+          <input type="checkbox" id="setDeduplicate" />
+        </label>
+        <label class="toggle-row">
+          <div>
+            <strong>Skip Password Manager Protected Clips</strong>
+            <span>Respects Windows ExcludeClipboardContentFromMonitorProcessing flag</span>
+          </div>
+          <input type="checkbox" id="setRespectExclusions" />
+        </label>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" data-close="settingsModal">Cancel</button>
+        <button class="btn btn-primary" id="saveSettingsBtn">Save Settings</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Confirmation Modal -->
+  <div class="modal-backdrop" id="confirmModal" hidden>
+    <div class="modal glass-panel modal-sm" role="dialog" aria-modal="true">
+      <div class="modal-header">
+        <h3 id="confirmTitle">Confirm Action</h3>
+        <button class="icon-btn" data-close="confirmModal">✕</button>
+      </div>
+      <div class="modal-body">
+        <p id="confirmMessage" class="confirm-msg"></p>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" data-close="confirmModal">Cancel</button>
+        <button class="btn btn-danger" id="confirmOkBtn">Delete</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div class="toast-stack" id="toastStack" aria-live="polite"></div>
+
+  <script src="/app.js?v=4"></script>
+</body>
+</html>

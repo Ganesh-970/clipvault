@@ -1,0 +1,3 @@
+# Optional (recommended for lossless PNG conversion & image dimensions)
+# ClipVault runs even without extra packages using Python's standard library.
+Pillow>=10.0.0

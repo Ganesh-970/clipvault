@@ -1,0 +1,30 @@
+# Python cache
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Build / PyInstaller outputs
+build/
+dist/
+*.spec
+*.exe
+
+# Local virtual environments
+.venv/
+venv/
+env/
+
+# Private clipboard data & backups (NEVER commit personal data!)
+clipvault.db
+clipvault.db-wal
+clipvault.db-shm
+media/
+logs/
+*-backup.json
+
+# OS / Editor junk
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
